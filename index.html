@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="logo.png">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b1527">
+  <title>家家健康 · 圣诞四联大屏</title>
+  <link rel="stylesheet" href="shared.css">
+  <style>
+    [hidden], #connection-note:empty { display: none !important; }
+    #connection-note {
+      position: fixed; top: 15px; left: 50%; transform: translateX(-50%); z-index: 60;
+      max-width: 95%; width: max-content; pointer-events: none; text-align: center;
+      padding: 9px 18px; color: #fff2c3; border: 1px solid #baa26f; border-radius: 12px;
+      background: #0e1b2ef5; font-size: 15px; box-shadow: 0 4px 20px #02091566;
+    }
+    #pairing {
+      position: fixed; inset: 0; isolation: isolate; display: flex; overflow: auto;
+      background: radial-gradient(ellipse at 50% 8%, #263a56, #111e34 51%, #081426 96%);
+      padding: clamp(24px, 6vh, 72px) 16px; font-size: 16px; text-align: center;
+      line-height: 1.55; color: #ced9eb;
+    }
+    .night, .forest { position: fixed; inset: 0; pointer-events: none; z-index: -1; }
+    .night {
+      background:
+        radial-gradient(circle at 21px 23px, #d0eaff8c 1px, transparent 1.6px) 0 0 / 193px 149px,
+        radial-gradient(circle at 49px 68px, #fff8d880 1px, transparent 2px) 0 0 / 277px 229px,
+        radial-gradient(circle at 82px 45px, #cde8ff66 .8px, transparent 1.5px) 0 0 / 97px 131px,
+        radial-gradient(ellipse at 50% 112%, #5475965c, transparent 55%);
+      -webkit-mask-image: radial-gradient(ellipse, transparent 22%, black 72%);
+      mask-image: radial-gradient(ellipse, transparent 22%, black 72%);
+    }
+    .forest { width: 100%; height: 100%; }
+    #pairing main { margin: auto; width: min(720px, 100%); }
+    .brand {
+      display: flex; align-items: center; justify-content: center; gap: 12px;
+      font-weight: 600; letter-spacing: .12em; color: #f7f3e9;
+    }
+    .brand img { width: 40px; height: 40px; border-radius: 11px; background: #fffdf6; }
+    h1 {
+      margin: clamp(16px, 3vh, 32px) 0; font-size: clamp(29px, 5vw, 42px); line-height: 1.25;
+      color: var(--gold-light); letter-spacing: .08em; text-shadow: 0 0 28px #ffcc732d;
+    }
+    h1::before, h1::after { content: "✦"; display: inline-block; vertical-align: .24em; font-size: .48em; margin: 0 .9em; }
+    #pairing input, #pairing button { font: inherit; color: inherit; border-radius: 11px; }
+    #pairing input {
+      background: #0a1527; border: 1px solid #78869c; padding: 10px 12px;
+      user-select: text; min-width: 0; color: #fff3d4;
+    }
+    #pairing input::placeholder { color: #8695ae; }
+    #pairing #code {
+      display: block; margin: 12px auto 0; width: min(352px, 100%); text-align: center;
+      font: 600 clamp(23px, 6vw, 33px) ui-monospace, Consolas, monospace;
+      letter-spacing: .38em; padding: 14px 0 14px .38em; border-color: #ad9462;
+    }
+    #pairing :focus-visible { outline: 2px solid #fbe4a8; outline-offset: 3px; }
+    #status { min-height: 1.6em; margin: 8px 0; font-size: 15px; color: #ffb5ad; overflow-wrap: anywhere; }
+    .screens {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(5px, 1.6vw, 14px); margin: 14px 0 20px;
+    }
+    #pairing button {
+      cursor: pointer; border: 1px solid #9c875e; font-weight: 600; color: #ffe8af;
+      background: linear-gradient(#293b56, #192943); box-shadow: 0 6px 16px #03091940;
+    }
+    #pairing button:hover, #pairing button:focus-visible {
+      border-color: #ffe6a2; background: linear-gradient(#3a5071, #243959);
+    }
+    #pairing button:disabled { opacity: .65; cursor: wait; }
+    #pairing .screens button { padding: clamp(14px, 2.5vh, 24px) 0; font-size: clamp(14px, 3vw, 22px); }
+    .screens i { display: flex; justify-content: center; gap: 3px; margin-bottom: 10px; }
+    .screens b { height: 16px; width: 12px; border-radius: 2px; background: #657792; }
+    .screens b.lit { background: #ffdf91; box-shadow: 0 0 10px #f9cc682e; }
+    .tip, details { font-size: 14px; }
+    kbd { border: 1px solid #8392ac; border-radius: 5px; padding: 2px 7px; color: #ffedc7; }
+    .extras { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 12px 32px; margin-top: 24px; }
+    a, summary { font-size: 15px; cursor: pointer; color: #fbe4a8; }
+    a { text-decoration: none; }
+    a:hover, summary:hover { text-decoration: underline; text-underline-offset: 4px; }
+    details[open] { flex: 1 0 100%; }
+    details p { margin: 12px 0; }
+    .lan { display: flex; justify-content: center; gap: 8px; }
+    #lan-ip { width: 190px; font-size: 16px !important; }
+    #lan-go { padding: 8px 16px; flex: none; }
+    @media (max-width: 980px), (max-height: 590px) {
+      .forest { opacity: .32; }
+      .brand { font-size: 14px; }
+      #pairing { font-size: 15px; }
+    }
+    @media (max-height: 530px) {
+      #pairing { padding-top: 14px; padding-bottom: 14px; }
+      h1 { margin: 10px 0; font-size: 26px; }
+      .brand img { width: 30px; height: 30px; }
+      #pairing #code { margin-top: 6px; padding-block: 8px; font-size: 25px; }
+      #status { margin: 4px 0; }
+      .screens, .extras { margin: 10px 0; }
+      #pairing .screens button { padding: 9px 0; font-size: 16px; }
+      .screens i { margin-bottom: 5px; }
+    }
+  </style>
+  <script defer src="peer.min.js"></script>
+  <script defer src="config.js"></script>
+  <script defer src="qr-mini.js"></script>
+  <script defer src="panorama-engine.js"></script>
+  <script defer src="pano-core.js"></script>
+  <script defer src="scene-express.js"></script>
+  <script defer src="scene-manor.js"></script>
+  <script defer src="scene-cosmos.js"></script>
+  <script defer src="scene-workshop.js"></script>
+  <script defer src="scene-fireworks.js"></script>
+  <script defer src="client.js"></script>
+</head>
+<body>
+  <div id="pairing">
+    <div class="night" aria-hidden="true"></div>
+    <svg class="forest" aria-hidden="true" viewBox="0 0 1440 820" preserveAspectRatio="none">
+      <defs>
+        <path id="star" fill="#ffe3a3" d="M0-13Q1-1 9 0Q1 1 0 13Q-1 1-9 0Q-1-1 0-13"/>
+        <g id="fir">
+          <path fill="#102839" d="M0 0Q-12 48-43 79L-26 74Q-40 106-69 126L-42 121Q-53 147-90 171L-58 166Q-78 203-115 221Q0 205 115 221Q76 205 58 166L90 171Q56 145 42 121L69 126Q38 104 26 74L43 79Q12 48 0 0"/>
+          <path fill="#557189" d="M0 0Q-13 49-43 79Q-19 76-4 54L11 63L5 41L28 56Q10 30 0 0M-25 75Q-38 102-69 126Q-34 119-16 93L3 104L-2 92L35 108Q0 98-25 75M-41 121Q-61 152-90 171Q-52 162-34 145L-13 151L-21 138L12 147Q-20 134-41 121M-57 166Q-76 200-115 221Q-75 212-51 193L-18 194L-31 184L8 191Q-33 180-57 166"/>
+          <path fill="#9ab2c4" d="M0 0Q-17 51-43 79Q-10 60 0 22L9 30ZM-25 75L-41 101L-19 86ZM-41 121L-70 154L-35 131ZM-57 166L-81 199L-43 178Z"/>
+        </g>
+        <g id="pine">
+          <use href="#fir"/>
+          <use href="#star"/>
+          <g fill="#ffd68b">
+            <circle cx="-17" cy="58" r="2.8"/><circle cx="16" cy="75" r="2.7"/>
+            <circle cx="34" cy="95" r="3.4"/><circle cx="8" cy="107" r="2.5"/>
+            <circle cx="-22" cy="118" r="2.6"/><circle cx="-53" cy="146" r="3.4"/>
+            <circle cx="-23" cy="154" r="2.7"/><circle cx="14" cy="151" r="3.1"/>
+            <circle cx="49" cy="143" r="2.8"/><circle cx="67" cy="181" r="2.5"/>
+            <circle cx="33" cy="189" r="3"/><circle cx="-4" cy="194" r="2.8"/>
+            <circle cx="-45" cy="191" r="3.4"/><circle cx="-75" cy="198" r="2.4"/>
+          </g>
+        </g>
+      </defs>
+      <g opacity=".8">
+        <use href="#star" x="265" y="157"/><use href="#star" x="1235" y="134"/>
+        <use href="#star" transform="translate(119 331) scale(.6)"/>
+        <use href="#star" transform="translate(1144 392) scale(.7)"/>
+        <use href="#star" transform="translate(1053 54) scale(.55)"/>
+      </g>
+      <path fill="#273f57" d="M0 621Q265 673 464 758Q715 823 996 726T1440 596V820H0Z"/>
+      <g opacity=".65">
+        <use href="#fir" transform="translate(205 583) scale(.68)"/>
+        <use href="#fir" transform="translate(281 655) scale(.42)"/>
+        <use href="#fir" transform="translate(1180 615) scale(.57)"/>
+        <use href="#fir" transform="translate(1297 506) scale(.93)"/>
+      </g>
+      <path fill="#162e45" d="M0 667Q244 711 461 771T862 790Q1200 727 1440 636V820H0Z"/>
+      <use href="#pine" transform="translate(72 398) scale(1.52)"/>
+      <use href="#pine" transform="translate(1375 358) scale(1.69)"/>
+      <use href="#pine" transform="translate(1230 607) scale(.81)"/>
+      <use href="#fir" transform="translate(155 559) scale(1.02)"/>
+      <path fill="#0e2135" d="M0 709Q285 739 508 820H0ZM1440 695Q1150 764 912 820H1440Z"/>
+    </svg>
+    <main>
+      <div class="brand"><img src="logo.png" alt="">家家健康 · 圣诞四联大屏</div>
+      <h1>连接展示屏</h1>
+      <label for="code">输入 Mac 主控上显示的 8 位配对码</label>
+      <input id="code" type="text" inputmode="numeric" maxlength="8" autocomplete="one-time-code"
+             placeholder="········" aria-describedby="status" autofocus>
+      <div id="status" role="status" aria-live="polite"></div>
+      <p>面对大屏，从左到右选择这台电脑的位置</p>
+      <div class="screens">
+        <button type="button" data-screen="1"><i aria-hidden="true"><b class="lit"></b><b></b><b></b><b></b></i>第 1 屏</button>
+        <button type="button" data-screen="2"><i aria-hidden="true"><b></b><b class="lit"></b><b></b><b></b></i>第 2 屏</button>
+        <button type="button" data-screen="3"><i aria-hidden="true"><b></b><b></b><b class="lit"></b><b></b></i>第 3 屏</button>
+        <button type="button" data-screen="4"><i aria-hidden="true"><b></b><b></b><b></b><b class="lit"></b></i>第 4 屏</button>
+      </div>
+      <p class="tip">进入画面后，按 <kbd>F11</kbd> 全屏展示</p>
+      <div class="extras">
+        <a href="preview.html">预览四屏全景 ↗</a>
+        <details>
+          <summary>局域网备用连接</summary>
+          <p>固定链接连不上时，请在同一局域网内使用 Mac 主控面板上的备用地址。<br>
+            <label for="lan-ip">在下方输入备用地址中的 IPv4 地址</label></p>
+          <div class="lan">
+            <input id="lan-ip" type="text" inputmode="decimal" placeholder="192.168.1.50" autocomplete="off" spellcheck="false">
+            <button type="button" id="lan-go">打开备用页</button>
+          </div>
+        </details>
+      </div>
+    </main>
+  </div>
+  <div class="stage" id="stage" hidden>
+    <canvas id="pano-canvas" class="layer"></canvas>
+    <div id="hud-hint" class="hud-hint"></div>
+  </div>
+  <div id="connection-note" role="status" aria-live="polite"></div>
+</body>
+</html>

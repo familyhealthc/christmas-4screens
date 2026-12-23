@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>家家健康 · 圣诞四屏全景预览</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: clamp(20px, 4vw, 64px) clamp(12px, 3.6vw, 80px);
+      min-height: 100vh; display: grid; place-items: center;
+      background:
+        radial-gradient(circle at 21px 23px, #d0eaff55 1px, transparent 1.6px) 0 0 / 193px 149px,
+        radial-gradient(circle at 49px 68px, #fff8d855 1px, transparent 2px) 0 0 / 277px 229px,
+        radial-gradient(circle at 82px 45px, #cde8ff40 .8px, transparent 1.5px) 0 0 / 97px 131px,
+        radial-gradient(ellipse at 50% 8%, #263a56, #111e34 51%, #081426 96%);
+      font: 15px/1.6 "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: #f6efe2;
+    }
+    main { width: min(100%, 1800px); min-width: 0; }
+    header, .brand, .pill-row { display: flex; align-items: center; }
+    header { justify-content: space-between; margin-bottom: clamp(20px, 4vh, 44px); }
+    .brand { gap: 10px; letter-spacing: 2px; font-weight: 600; }
+    .brand img { width: 36px; height: 36px; background: #fffcf5; border-radius: 9px; }
+    a { color: #fbe4a8; text-decoration: none; }
+    header a { padding: 6px 12px; border: 1px solid #87795e; border-radius: 8px; font-size: 14px; }
+    h1 { margin: 0; text-align: center; font-size: clamp(23px, 3.2vw, 40px); color: #fbe4a8; letter-spacing: 2px; }
+    h1::before, h1::after { content: "✦"; font-size: .52em; vertical-align: middle; margin: 0 14px; }
+    p { margin: 6px 0 clamp(16px, 3vh, 32px); text-align: center; font-size: 14px; color: #cbd2df; }
+    .video-wall {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(1px, .2vw, 4px); padding: clamp(2px, .45vw, 8px);
+      border: 1px solid #4a5263; border-radius: 8px; background: #060b13;
+      box-shadow: 0 16px 38px rgba(0, 0, 0, .35);
+    }
+    .screen-slot { position: relative; aspect-ratio: 16 / 9; min-width: 0; overflow: hidden; }
+    .screen-slot iframe, .screen-slot a { position: absolute; inset: 0; display: block; width: 100%; height: 100%; border: 0; }
+    .screen-slot iframe { pointer-events: none; }
+    .screen-slot a { display: grid; align-items: end; justify-items: start; padding: 8px; }
+    .screen-slot a span { opacity: 0; padding: 3px 8px; border-radius: 5px; font-size: 12px; background: #070d18dc; }
+    .screen-slot a:hover span, .screen-slot a:focus-visible span { opacity: 1; }
+    .screen-slot a:focus-visible { outline-offset: -3px; }
+    .tips { font-size: 13px; color: #adb7ca; margin-top: 12px; }
+    .pill-row { flex-wrap: wrap; justify-content: center; gap: 8px; }
+    #scene-bar { margin-bottom: 18px; }
+    #phase-group { display: inline-flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; }
+    .label { color: #cbd2df; font-size: 14px; margin-right: 4px; }
+    button {
+      font: inherit; font-size: 14px; background: #202a3e; color: #eee9dd;
+      border: 1px solid #43516b; border-radius: 8px;
+      padding: 9px 14px; cursor: pointer; transition: background .15s, border-color .15s;
+    }
+    button:hover, header a:hover { background: #384660; border-color: #fbe4a8; }
+    button[aria-pressed="true"] { color: #251d10; background: #fbe4a8; border-color: #fbe4a8; font-weight: 600; }
+    #scene-bar button { font-size: 15px; }
+    #scene-bar small { margin-right: .55em; opacity: .78; font-variant-numeric: tabular-nums; }
+    #btn-fw { color: #fff0ce; background: #923c33; border-color: #ca7555; }
+    #btn-fw:hover { background: #ab493c; }
+    :focus-visible { outline: 2px solid #fbe4a8; outline-offset: 3px; }
+    @media (max-width: 760px) {
+      #scene-bar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+      #scene-bar button, button { font-size: 13px; padding: 9px 6px; }
+      #phase-group { flex-basis: 100%; gap: 6px; }
+      .label { font-size: 13px; }
+      .brand { font-size: 14px; letter-spacing: 1px; gap: 7px; }
+      .brand img { width: 30px; height: 30px; }
+      .screen-slot a span { display: none; }
+      h1::before, h1::after { margin: 0 6px; }
+      header a { padding: 6px 8px; font-size: 13px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="brand"><img src="logo.png" alt="">家家健康</div>
+      <a href="./">← 返回展示屏配对</a>
+    </header>
+    <h1>圣诞四屏全景预览</h1>
+    <p>在这里试播五幕动画，所有操作仅影响本页。</p>
+    <div class="video-wall" role="group" aria-label="从左至右为第 1 到第 4 屏">
+      <div class="screen-slot">
+        <iframe src="pano1.html?scene=express&amp;time=night" title="预览第 1 屏" tabindex="-1"></iframe>
+        <a href="pano1.html?scene=express&amp;time=night" target="_blank" rel="noopener" aria-label="在新标签页预览第 1 屏"><span>第 1 屏 ↗</span></a>
+      </div>
+      <div class="screen-slot">
+        <iframe src="pano2.html?scene=express&amp;time=night" title="预览第 2 屏" tabindex="-1"></iframe>
+        <a href="pano2.html?scene=express&amp;time=night" target="_blank" rel="noopener" aria-label="在新标签页预览第 2 屏"><span>第 2 屏 ↗</span></a>
+      </div>
+      <div class="screen-slot">
+        <iframe src="pano3.html?scene=express&amp;time=night" title="预览第 3 屏" tabindex="-1"></iframe>
+        <a href="pano3.html?scene=express&amp;time=night" target="_blank" rel="noopener" aria-label="在新标签页预览第 3 屏"><span>第 3 屏 ↗</span></a>
+      </div>
+      <div class="screen-slot">
+        <iframe src="pano4.html?scene=express&amp;time=night" title="预览第 4 屏" tabindex="-1"></iframe>
+        <a href="pano4.html?scene=express&amp;time=night" target="_blank" rel="noopener" aria-label="在新标签页预览第 4 屏"><span>第 4 屏 ↗</span></a>
+      </div>
+    </div>
+    <p class="tips">点击任意画面，在新标签页放大预览该屏。</p>
+    <div class="pill-row" id="scene-bar" role="group" aria-label="场景">
+      <button data-scene="express" aria-pressed="true"><small>01</small>极光圣诞特快</button>
+      <button data-scene="manor" aria-pressed="false"><small>02</small>暖冬壁炉庄园</button>
+      <button data-scene="cosmos" aria-pressed="false"><small>03</small>冰雪星河</button>
+      <button data-scene="workshop" aria-pressed="false"><small>04</small>奇幻礼物工坊</button>
+      <button data-scene="fireworks" aria-pressed="false"><small>05</small>烟花祈福星海</button>
+      <button data-scene="auto" aria-pressed="false">五幕自动轮播</button>
+    </div>
+    <div class="pill-row">
+      <div id="phase-group" role="group" aria-label="第一幕天色">
+        <span class="label">第一幕天色</span>
+        <button data-phase="auto" aria-pressed="false">自动</button>
+        <button data-phase="morning" aria-pressed="false">晨曦</button>
+        <button data-phase="sunset" aria-pressed="false">黄昏</button>
+        <button data-phase="night" aria-pressed="true">星夜</button>
+      </div>
+      <button id="btn-cal" aria-pressed="false">校准光束</button>
+      <button id="btn-fw">✦ 燃放烟花</button>
+    </div>
+  </main>
+  <script>
+    const panes = document.querySelectorAll(".screen-slot iframe");
+    const sceneButtons = document.querySelectorAll("[data-scene]");
+    const phaseButtons = document.querySelectorAll("[data-phase]");
+    const calibration = document.getElementById("btn-cal");
+    let scene = "express", phase = "night", calibrate = false;
+
+    function send(pane, message) {
+      pane.contentWindow?.postMessage(message, location.origin);
+    }
+    function refresh(pane) {
+      send(pane, { type: "setSceneMode", scene });
+      send(pane, { type: "setDayPhase", phase });
+      send(pane, { type: "setCalibrate", calibrate });
+      const link = pane.nextElementSibling;
+      link.href = pane.getAttribute("src").split("?")[0] + "?" + new URLSearchParams({scene, time: phase});
+    }
+    function update() {
+      sceneButtons.forEach(btn => btn.setAttribute("aria-pressed", btn.dataset.scene === scene));
+      phaseButtons.forEach(btn => btn.setAttribute("aria-pressed", btn.dataset.phase === phase));
+      calibration.setAttribute("aria-pressed", calibrate);
+      panes.forEach(refresh);
+    }
+    panes.forEach(pane => pane.addEventListener("load", () => refresh(pane)));
+    sceneButtons.forEach(btn => btn.addEventListener("click", () => {
+      scene = btn.dataset.scene;
+      update();
+    }));
+    phaseButtons.forEach(btn => btn.addEventListener("click", () => {
+      scene = "express";
+      phase = btn.dataset.phase;
+      update();
+    }));
+    calibration.addEventListener("click", () => {
+      calibrate = !calibrate;
+      update();
+    });
+    document.getElementById("btn-fw").addEventListener("click", () => {
+      panes.forEach(pane => send(pane, { type: "triggerFirework" }));
+    });
+  </script>
+</body>
+</html>
