@@ -15,6 +15,12 @@
     status.style.color = error ? "#ffb5ad" : "#ffe3a1";
     status.textContent = text;
   }
+  function showLan() {
+    const details = el("lan-details");
+    if (!details) return;
+    details.open = true;
+    details.scrollIntoView({block:"nearest"});
+  }
   function busy(on) {
     field.readOnly = on;
     buttons.forEach(b => b.disabled = on);
@@ -32,6 +38,7 @@
       retry = setTimeout(connect, Math.min(7000, 1200 * ++reconnects));
     } else {
       busy(false);
+      if (!started && retryable) showLan();
       message(reason + (started ? "　请刷新后重新配对。" : ""), true);
     }
   }
@@ -79,24 +86,28 @@
   function connect() {
     cleanup();
     if (typeof Peer !== "function" || !window.RTCPeerConnection)
-      return stop("此浏览器不支持实时连接，请使用新版 Edge 或 Chrome，也可选局域网备用连接。",false);
+      return stop("请使用新版 Edge 或 Chrome，或点下方的内网直连。",false);
     busy(true);
-    message(started ? "正在恢复第 " + screen + " 屏…" : "正在连接 Mac 主控…");
-    resetTimer(22000,"连接超时，请核对配对码或使用局域网备用连接。");
+    message(started ? "正在恢复第 " + screen + " 屏…" : "正在联系联网配对服务…");
+    resetTimer(15000,"暂时无法连接配对服务。请使用 Mac 上的内网网址和 6 位码。");
     const b = broker = new Peer("fh4-d-" + crypto.randomUUID(), {secure:true, debug:0});
     b.on("connection", c => c.close());
     b.on("error", e => {
       if (broker !== b || channel?.open) return;
       stop(e.type === "peer-unavailable" ? "找不到主控，请确认 Mac 控制台已打开，配对码为最新的 8 位数字。" :
-        "联网配对失败，请重试或使用局域网备用连接。");
+        "联网配对失败，请重试或使用下方内网直连。");
     });
     b.on("open", () => {
       if (broker !== b || channel) return;
+      if (!started) message("已联系配对服务，正在与 Mac 建立直连…");
+      resetTimer(22000, "未能与 Mac 建立直连。请使用下方内网直连，或检查 Mac 控制台是否仍打开。");
       const c = channel = b.connect("fh4-m-" + code, {reliable:true, serialization:"json"});
       if (!c) return stop("未能连接主控，请重试。");
       c.on("open", () => {
         if (channel !== c) return;
         lastSeen = 0; samples = []; delta = undefined;
+        if (!started) message("已连接 Mac，等待核对号…");
+        resetTimer(12000, "Mac 暂未返回核对号，请检查主控台，或切换到下方内网直连。");
         c.send({kind:"hello", screen, device});
       });
       c.on("data", d => { if (channel === c) receive(d); });
@@ -112,6 +123,11 @@
   };
   buttons.forEach(button => button.onclick = () => {
     code = field.value.trim();
+    if (/^[0-9]{6}$/.test(code)) {
+      message("这是 6 位内网专用码，请先打开内网网址。",true);
+      field.value = "";
+      showLan(); el("lan-ip").focus(); return;
+    }
     if (!/^[0-9]{8}$/.test(code)) {
       message("请先输入联网主控台显示的 8 位配对码。",true);
       field.focus(); return;
@@ -124,7 +140,7 @@
     const a = input.split(".").map(Number);
     const local = a[0] === 10 || a[0] === 192 && a[1] === 168 || a[0] === 172 && a[1] >= 16 && a[1] <= 31;
     if (!local || a.length !== 4 || !a.every(v => Number.isInteger(v) && v >= 0 && v <= 255) || a.join(".") !== input) {
-      message("请输入 Mac 主控台上的内网地址，例如 192.168.1.50。",true);
+      el("lan-message").textContent = "请输入 Mac 上显示的内网网址或 IP 地址，例如 192.168.1.50。";
       el("lan-ip").focus(); return;
     }
     location.href = "http://" + input + ":8899/";
